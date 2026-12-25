@@ -12,12 +12,6 @@ import {
 
 
 
-// Define the system message type
-interface SystemMessage {
-  role: string;
-  content: string;
-}
-
 // Define the message type
 interface ChatMessage {
   message: string;
@@ -26,12 +20,6 @@ interface ChatMessage {
   direction: 'incoming' | 'outgoing'; 
   position: 'single' | 'first' | 'normal' | 'last';
 }
-
-// System message to define ChatGPT's behavior
-const systemMessage: SystemMessage = {
-  role: 'system',
-  content: "You are a helpful assistant for a travel planning app. Provide recommendations, tips, and guidance on planning trips, booking accommodations, and suggesting activities. Keep responses concise, friendly, and informative, as if you're talking to someone who enjoys exploring new destinations.",
-};
 
 const ChatBot =()=> {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -73,36 +61,23 @@ const ChatBot =()=> {
       return { role, content: messageObject.message };
     });
 
-    // API request body
-    const apiRequestBody = {
-      model: 'gpt-4o-mini',
-      messages: [
-        systemMessage, // System message to define behavior
-        ...apiMessages, // User and assistant messages
-      ],
-    };
-
     try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch('/api/chat', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(apiRequestBody),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: apiMessages }),
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
       const data = await response.json();
-      console.log(data);
 
       setMessages([
         ...chatMessages,
         {
-          message: data.choices[0].message.content,
+          message: data.message,
           sender: 'ChatGPT',
           direction: 'incoming', // Set a valid direction
           position: 'single',
