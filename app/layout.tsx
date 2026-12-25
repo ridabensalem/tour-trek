@@ -12,6 +12,10 @@ import './globals.css'
 import ClientOnly from './components/elementsUi/ClientOnly';
 import getCurrentUser from './actions/getCurrentUser';
 
+// Every page reads the session or the database, so render per request.
+// Without this, `next build` queries the database and fails if it is unreachable.
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'Tour Trek - Book Your Next Adventure',
   description: 'Tour Trek is a platform that allows you to book hassle-free travel to your favorite destinations. Explore the world with Tour Trek!',
